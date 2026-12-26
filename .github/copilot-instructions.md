@@ -1,10 +1,12 @@
 # Ancient Philosophia — Copilot Instructions
 
+Commands, layout, conventions and pitfalls are in [AGENTS.md](../AGENTS.md). Read it first; this file adds design and sourcing notes.
+
 ## Project Overview
-An open-source educational website for learning ancient history and languages, covering civilizations from Sumer to Rome. Built with Astro (v5+), Tailwind CSS v4, deployed to Cloudflare Workers/Pages at **ancient-philosophia.org**.
+An open-source educational website for learning ancient history and languages, covering civilizations from Sumer to Rome. Built with Astro 7, Tailwind CSS v4, deployed to Cloudflare Workers/Pages at **ancient-philosophia.org**.
 
 ## Tech Stack
-- **Framework:** Astro 6+ (static-first, content collections with glob loaders)
+- **Framework:** Astro 7 (static-first, content collections with glob loaders)
 - **Styling:** Tailwind CSS v4 (CSS-first config via `@theme inline` in global.css)
 - **Deployment:** Cloudflare Workers/Pages (wrangler, `@astrojs/cloudflare` adapter)
 - **Content:** MDX files in `src/content/` with Zod schemas in `src/content.config.ts`
@@ -13,8 +15,8 @@ An open-source educational website for learning ancient history and languages, c
 
 ## Architecture Decisions
 - **Static HTML first** — All pages prerendered. Use `output: 'static'` with the CF adapter for future SSR opt-in
-- **Dark mode only** — Ancient Greek color palette defined as CSS custom properties in `src/styles/global.css`
-- **Content Collections** — Four collections: `civilizations`, `languages`, `resources`, `artifacts` with typed schemas
+- **Dark by default, with a light theme** — Ancient Greek color palette defined as CSS custom properties in `src/styles/global.css`
+- **Content Collections** — Six collections: `civilizations`, `languages`, `myths`, `poems`, `resources`, `artifacts` with typed schemas
 - **SEO/GEO on every page** — `SEOHead.astro` component handles meta tags, Open Graph, Twitter cards, and JSON-LD structured data
 - **Mobile-first responsive** — All components use Tailwind responsive utilities
 
@@ -22,26 +24,6 @@ An open-source educational website for learning ancient history and languages, c
 - Backgrounds: `bg-primary` (#0f0f14), `bg-secondary` (#1a1a24), `bg-tertiary` (#24243a), `bg-card` (#1e1e2e)
 - Text: `fg-primary` (#e8e0d4), `fg-secondary` (#b8b0a4), `fg-muted` (#7a7268)
 - Accents: `terracotta` (#c1604e), `gold-leaf` (#c9a84c), `attic-red` (#8B3A2A), `aegean` (#2a6478), `bronze` (#6d7c3e), `marble` (#d4cfc6)
-
-## File Structure
-```
-src/
-  components/     # Astro components (Nav, Footer, Hero, Card, SEOHead)
-  content/        # Content collections
-    civilizations/ # 23 MDX files (sumer.mdx, akkad.mdx, etc.)
-    languages/     # 21 MDX files (attic-greek.mdx, koine-greek.mdx, linear-a.mdx, etc.)
-    resources/     # Learning resource entries (.md)
-    artifacts/     # Museums, archaeological sites, digital collections (.md)
-  layouts/        # BaseLayout.astro
-  pages/          # Route pages
-    civilizations/ # Index + [...slug].astro dynamic route
-    languages/     # Index + [...slug].astro dynamic route
-    artifacts/     # Museum & site directory
-    mindmap/       # Learning mindmap
-    resources/     # Resource directory
-    roadmap/       # Product roadmap
-  styles/         # global.css (Tailwind theme + custom styles)
-```
 
 ## Content Guidelines
 - **Tone:** Scholarly but accessible. Suitable for self-directed adult learners
@@ -56,14 +38,6 @@ src/
 - **Rome:** LacusCurtius, Pleiades; books by Beard, Cornell, Goldsworthy
 - **Hittites:** Hethitologie Portal, CHD; books by Bryce, van den Hout
 - **General:** Livius.org, Pleiades gazetteer, ASOR
-
-## Development Commands
-```bash
-pnpm dev      # Start dev server
-pnpm build    # Build for production
-pnpm preview  # Preview production build
-pnpm deploy   # Build + deploy to Cloudflare
-```
 
 ## Code Style
 - Use Astro components (.astro) for pages and layouts

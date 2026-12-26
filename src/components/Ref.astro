@@ -4,6 +4,8 @@ export interface Props {
 }
 
 const { id } = Astro.props;
+// Valid DPUB-ARIA role that Astro's AriaRole type does not list yet.
+const role = 'doc-noteref' as any;
 ---
 
-<a href={`#ref-${id}`} id={`cite-${id}`} class="citation-ref" role="doc-noteref" aria-label={`Reference ${id}`}>[{id}]</a>
+<a href={`#ref-${id}`} id={`cite-${id}`} class="citation-ref" role={role} aria-label={`Reference ${id}`}>[{id}]</a>

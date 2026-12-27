@@ -40,7 +40,7 @@ const breadcrumbs = [
       (<code>{meta.model}</code>, {meta.sts_accuracy} STSbenchmark accuracy) scores semantic similarity
       between each paragraph and every reference in the file. The script lives at
       <code><a href="https://github.com/shc261392/ancient-philosophia/blob/main/scripts/citation-health-evaluator.py">scripts/citation-health-evaluator.py</a></code>
-      and runs as a CI quality gate.
+      and is run by hand before new or changed articles are published.
     </p>
 
     <h3 id="thresholds">Thresholds</h3>
@@ -80,15 +80,15 @@ const breadcrumbs = [
     <ul>
       <li>Prefer peer-reviewed monographs and major digital projects (ORACC, CDLI, Perseus, Logeion, Hethitologie Portal, ETCSL, Pleiades, TLA).</li>
       <li>Primary-source quotations include the original script, transliteration, translation, and a publication reference.</li>
-      <li>Every link in <code>&lt;References&gt;</code> is checked for HTTP health by a separate CI step.</li>
+      <li>Every link in <code>&lt;References&gt;</code> can be checked for HTTP health with <code>scripts/link-check.py</code>, which is run by hand.</li>
       <li>External content is attributed and retains its original licence; site code is GPL-3.0.</li>
     </ul>
 
     <h2 id="contribute">Contribute</h2>
     <p>
       Found a paragraph that should be downgraded, or a reference that better supports an existing
-      claim? Every article has an <em>Edit on GitHub</em> link. Pull requests run the same
-      cross-encoder evaluator and must keep the file at 60% or higher.
+      claim? Every article has an <em>Edit on GitHub</em> link. Before a pull request is
+      merged, the same cross-encoder evaluator is run by hand, and the file must stay at 60% or higher.
     </p>
   </article>
 </BaseLayout>

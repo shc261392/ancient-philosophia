@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sections = [
+  { href: '/civilizations/', label: 'Civilizations' },
+  { href: '/languages/', label: 'Languages' },
+  { href: '/myths/', label: 'Myths' },
+  { href: '/poems/', label: 'Poems' },
+  { href: '/artifacts/', label: 'Artifacts' },
+];
+---
+
+<BaseLayout title="Page not found" description="This page does not exist on Ancient Philosophia.">
+  <div class="max-w-2xl mx-auto py-12">
+    <h1 class="text-3xl sm:text-4xl font-serif font-bold text-[var(--color-fg-primary)] mb-3">
+      Page not found
+    </h1>
+    <p class="text-[var(--color-fg-secondary)] text-lg leading-relaxed mb-8">
+      The address may be mistyped, or the page has moved. Try one of these, or go back to the
+      <a href="/" class="text-[var(--color-gold-leaf)] underline">home page</a>.
+    </p>
+    <ul class="flex flex-wrap gap-3">
+      {sections.map(({ href, label }) => (
+        <li>
+          <a href={href} class="inline-block rounded-lg border border-[var(--color-bg-tertiary)] bg-[var(--color-bg-card)] px-4 py-2 text-[var(--color-fg-primary)] hover:border-[var(--color-gold-leaf)]">{label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

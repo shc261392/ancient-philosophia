@@ -1,0 +1,12 @@
+# pnpm settings. Not a monorepo.
+allowBuilds:
+  # These ship prebuilt binaries as optional dependencies, so their install
+  # scripts are not needed.
+  esbuild: false
+  sharp: false
+  workerd: false
+
+overrides:
+  # @tailwindcss/typography pins 6.0.10, which has GHSA-67xj-gfww-g738.
+  # Remove once `pnpm audit` is clean without it.
+  postcss-selector-parser: ^6.1.6

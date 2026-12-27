@@ -8,12 +8,13 @@ An open-source educational website for learning ancient history and languages, c
 
 This site offers scholarly but accessible content for self-directed adult learners interested in the ancient world. It covers:
 
-- **34 civilizations** — from Sumer (c. 4500 BCE) through the Roman Empire (27 BCE – 476 CE)
-- **21 ancient languages** — from Middle Egyptian and Akkadian to Classical Latin and Koine Greek
-- **20 myths & religions** — pantheons, epics, deities, and religious traditions across cultures
+- **38 civilizations** — from Sumer (c. 4500 BCE) through the Roman Empire (27 BCE – 476 CE)
+- **24 ancient languages** — from Middle Egyptian and Akkadian to Classical Latin and Koine Greek
+- **59 myths & religions** — pantheons, epics, deities, and religious traditions across cultures
 - **12 writing systems** — comparison of cuneiform, hieroglyphs, Linear scripts, alphabets
-- **14 artifact collections** — museums and archaeological sites for exploration
-- **23 learning resources** — curated databases and scholarly tools
+- **43 poems & hymns** — Homeric Hymns, Sappho, Pindar, Horace, and Near Eastern texts
+- **15 artifact collections** — museums and archaeological sites for exploration
+- **24 learning resources** — curated databases and scholarly tools
 - **Interactive mindmap** — guided study paths organized by region and difficulty
 - **Product roadmap** — planned features including maps, quizzes, and community tools
 
@@ -21,15 +22,15 @@ This site offers scholarly but accessible content for self-directed adult learne
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | [Astro](https://astro.build) 6+ (static-first, content collections with glob loaders) |
+| Framework | [Astro](https://astro.build) 7 (static-first, content collections with glob loaders) |
 | Styling | [Tailwind CSS](https://tailwindcss.com) v4 (CSS-first config via `@theme inline`) |
-| Content | MDX with Zod-validated schemas, 5 content collections |
+| Content | MDX with Zod-validated schemas, 6 content collections |
 | Deployment | [Cloudflare Workers](https://workers.cloudflare.com) via Wrangler |
-| Secrets | [dotenvx](https://dotenvx.com) encrypted `.env.production` + GitHub Actions |
+| Secrets | [dotenvx](https://dotenvx.com) encrypted `.env.production` |
 
 ## Getting Started
 
-**Requirements:** Node 24+, pnpm 10+, [GitHub CLI](https://cli.github.com) (for secrets only)
+**Requirements:** Node 24 or 26, pnpm 10+ (it switches to the version pinned in `package.json`)
 
 ```bash
 # Install dependencies
@@ -43,31 +44,36 @@ pnpm build
 
 # Preview production build locally
 pnpm preview
+
+# Create a new article from the template
+pnpm new:article myths my-slug "My Title"
 ```
 
-## Deployment Setup
-
-### Local Deployment (manual)
-
-Deploy via dotenvx (decrypts `.env.production` and passes secrets to wrangler):
+## Checks
 
 ```bash
-pnpm deploy
+pnpm check
 ```
 
-### CI/CD Deployment (GitHub Actions)
+This is everything CI runs, in about 75 seconds: type check, a test of the article template, the production build, and a check of the built site (internal links, search index, security headers).
 
-Set up the `DOTENV_PRIVATE_KEY_PRODUCTION` secret in your repository to enable automated deploys:
+Coding agents and new contributors: see [AGENTS.md](AGENTS.md) for the layout, conventions and known pitfalls.
+
+## Deployment
+
+Deploys are manual. GitHub Actions only runs checks.
 
 ```bash
-# Add the secret to GitHub (requires gh CLI and repo push access)
-gh secret set DOTENV_PRIVATE_KEY_PRODUCTION < .env.keys
+pnpm install --frozen-lockfile
+pnpm run deploy
 ```
 
-This command:
-1. Reads the private key from `.env.keys` (created when you ran `pnpm encrypt`)
-2. Adds it as a GitHub secret visible to all Actions in the repo
-3. CI/CD pipeline decrypts `.env.production` at deploy time and passes `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` to Wrangler
+`pnpm run deploy` runs `pnpm check`, then decrypts `.env.production` with dotenvx and passes `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to `wrangler deploy`. If a check fails, nothing is deployed.
+
+- The `run` is required: `pnpm deploy` is a different, built-in pnpm command.
+- The private key must be in `.env.keys`, or in the `DOTENV_PRIVATE_KEY_PRODUCTION` environment variable.
+- To see what would be uploaded without credentials or changes: `pnpm build && pnpm deploy:dry-run`.
+- To undo a bad deploy, go back to the previous version: `pnpm dotenvx run -f .env.production -- wrangler rollback`.
 
 **One-time setup (for repo maintainers):**
 
@@ -79,14 +85,12 @@ cp .env.example .env.production
 # 2. Encrypt in-place (creates .env.keys with the private key)
 pnpm encrypt
 
-# 3. Commit .env.production (remove from .gitignore first, it's safe — it's encrypted)
+# 3. Commit .env.production (safe: the values are encrypted)
 git add .env.production
-git commit -m "ci(env): add encrypted .env.production"
+git commit -m "chore(env): add encrypted .env.production"
 
-# 4. Add the private key as a GitHub secret
-gh secret set DOTENV_PRIVATE_KEY_PRODUCTION < .env.keys
-
-# 5. .env.keys is on your local machine only — NEVER commit it
+# 4. .env.keys is on your local machine only — NEVER commit it. Keep a backup:
+#    without it .env.production cannot be decrypted
 ```
 
 ## Project Structure
@@ -95,12 +99,14 @@ gh secret set DOTENV_PRIVATE_KEY_PRODUCTION < .env.keys
 src/
 ├── components/        # Astro components (Nav, Footer, SEOHead, ImageLightbox)
 ├── content/
-│   ├── civilizations/ # 34 MDX entries (sumer.mdx through scythians.mdx)
-│   ├── languages/     # 21 MDX entries (akkadian.mdx through vulgar-latin.mdx)
-│   ├── myths/         # 20 MDX entries (pantheons, epics, deities, heroes)
-│   ├── artifacts/     # 14 MD entries (museums and archaeological sites)
-│   └── resources/     # 23 MD entries (learning resources)
+│   ├── civilizations/ # 38 MDX entries
+│   ├── languages/     # 24 MDX entries
+│   ├── myths/         # 59 MDX entries (pantheons, epics, deities, heroes)
+│   ├── poems/         # 43 MDX entries (hymns, odes, lyric)
+│   ├── artifacts/     # 15 MD entries (museums and archaeological sites)
+│   └── resources/     # 24 MD entries (learning resources)
 ├── layouts/           # BaseLayout.astro
+├── lib/               # citation-health.ts (typed access to citation scores)
 ├── pages/
 │   ├── civilizations/ # Index + dynamic [...slug] routes
 │   ├── languages/     # Index + dynamic [...slug] routes
@@ -116,7 +122,7 @@ src/
 
 ## Design
 
-Dark-only theme with an ancient Greek color palette (defined in `src/styles/global.css`):
+Dark by default, with a light theme, using an ancient Greek color palette (defined in `src/styles/global.css`):
 
 - **Attic Red** `#8B3A2A` / `#B85442` — primary accent
 - **Gold Leaf** `#c9a84c` — headings and highlights
@@ -156,7 +162,13 @@ uv run --project scripts scripts/citation-health-evaluator.py --write
 - Green paragraphs whose cited reference scores below 0.25 → **yellow**
 - Yellow paragraphs where no reference scores above 0.20 → **red**
 
-The JSON report is saved to `scripts/citation-health-report.json` (gitignored).
+The full report is saved to `scripts/citation-health-report.json` (gitignored). The per-article summary goes to `scripts/citation-health-summary.json`; commit it, because the site is built from it.
+
+To check that the URLs in the reference lists still respond:
+
+```bash
+uv run --project scripts scripts/link-check.py
+```
 
 > **Note:** This evaluation is imperfect — it compares paragraph text against short bibliographic reference strings, not full-text sources. We are constantly improving the method and welcome suggestions. See [FAQ](https://ancient-philosophia.org/faq/#semantic-evaluation) for details.
 

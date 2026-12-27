@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "description": "Ancient Philosophia — an open-source educational resource for ancient history and languages, covering civilizations from Sumer to Rome",
   "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=24.0.0",
     "pnpm": ">=10.0.0"
@@ -12,25 +13,32 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist/client --output-subdir _pagefind",
     "preview": "astro preview",
-    "check": "astro check",
-    "deploy": "astro build && dotenvx run -f .env.production -- wrangler deploy",
+    "typecheck": "astro check",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run check:dist",
+    "check:dist": "node scripts/check-dist.mjs",
+    "new:article": "node scripts/new-article.mjs",
+    "deploy": "pnpm run check && dotenvx run -f .env.production -- wrangler deploy --config wrangler.jsonc",
+    "deploy:dry-run": "wrangler deploy --config wrangler.jsonc --dry-run",
     "encrypt": "dotenvx encrypt -f .env.production",
     "astro": "astro",
     "lhci": "CHROME_PATH=/usr/bin/google-chrome lhci autorun"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^13.1.7",
-    "@astrojs/mdx": "^5.0.3",
-    "@astrojs/sitemap": "^3.7.2",
-    "astro": "^6.1.3"
+    "@astrojs/cloudflare": "^14.0.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "^1.59.1",
-    "@lhci/cli": "^0.15.1",
-    "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.2.2",
-    "pagefind": "^1.5.2",
-    "tailwindcss": "^4.2.2",
-    "wrangler": "^4.0.0"
+    "@astrojs/check": "^0.9.12",
+    "@dotenvx/dotenvx": "^2.0.0",
+    "@lhci/cli": "^0.18.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0",
+    "wrangler": "^4.170.0"
   }
 }

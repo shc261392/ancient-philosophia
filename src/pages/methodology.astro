@@ -1,11 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import healthReport from '../../scripts/citation-health-report.json';
-
-const summary = (healthReport as any).summary;
-const meta = (healthReport as any).meta;
-const files = (healthReport as any).files as any[];
+import { files, meta, summary } from '../lib/citation-health';
 
 const top = [...files].sort((a, b) => b.health_score - a.health_score).slice(0, 10);
 const bottom = [...files].sort((a, b) => a.health_score - b.health_score).slice(0, 10);
@@ -43,7 +39,7 @@ const breadcrumbs = [
       A <a href="https://huggingface.co/cross-encoder/stsb-roberta-base">cross-encoder STS model</a>
       (<code>{meta.model}</code>, {meta.sts_accuracy} STSbenchmark accuracy) scores semantic similarity
       between each paragraph and every reference in the file. The script lives at
-      <code><a href="https://github.com/ancientphilosophia/ancient-philosophia/blob/main/scripts/citation-health-evaluator.py">scripts/citation-health-evaluator.py</a></code>
+      <code><a href="https://github.com/shc261392/ancient-philosophia/blob/main/scripts/citation-health-evaluator.py">scripts/citation-health-evaluator.py</a></code>
       and runs as a CI quality gate.
     </p>
 
